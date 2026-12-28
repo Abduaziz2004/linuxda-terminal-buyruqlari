@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linuxda terminal buyruqlari</title>
+<meta name="description" content="Linux terminal buyruqlari: o'zbekcha, tushunarli va qiziqarli qo'llanma">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-text">
+    <p class="kicker">$ qo'llanma --til=uz</p>
+    <h1>Linuxda terminal <span class="glow">buyruqlari</span></h1>
+    <p class="lead">Qora ekrandan qo'rqmang. Har bir buyruq oddiy tilda tushuntirilgan, misol bilan ko'rsatilgan va bir bosishda nusxalanadi.</p>
+    <div class="hero-stats">
+      <div><b id="stat-count">0</b><span>buyruq</span></div>
+      <div><b id="stat-cats">0</b><span>bo'lim</span></div>
+      <div><b>Ctrl+Alt+T</b><span>terminalni ochish</span></div>
+    </div>
+  </div>
+  <div class="term" aria-hidden="true">
+    <div class="term-bar"><i></i><i></i><i></i><span>terminal</span></div>
+    <pre class="term-body" id="demo"></pre>
+  </div>
+</header>
+
+<nav class="toolbar" id="toolbar">
+  <div class="search">
+    <span class="prompt">$</span>
+    <input id="q" type="search" placeholder="Buyruq yoki vazifani qidiring: masalan, «disk», «harorat», «ls»" autocomplete="off">
+    <kbd>/</kbd>
+  </div>
+  <div class="chips" id="chips"></div>
+</nav>
+
+<main>
+  <section class="legend">
+    <span class="lvl safe">● Xavfsiz</span> faqat ma'lumot ko'rsatadi
+    <span class="lvl care">● Ehtiyot bo'ling</span> tizimda biror narsani o'zgartiradi
+    <span class="lvl danger">● Xavfli</span> o'chiradi, qaytarib bo'lmasligi mumkin
+  </section>
+
+  <div id="list"></div>
+  <p id="empty" class="empty" hidden>Hech narsa topilmadi 🤔 Boshqa so'z bilan qidirib ko'ring.</p>
+
+  <section class="quiz" id="quiz">
+    <h2>🎯 O'zingizni sinang</h2>
+    <p class="quiz-sub">Qaysi buyruq shu ishni bajaradi?</p>
+    <div class="quiz-card">
+      <p class="quiz-q" id="quiz-q"></p>
+      <div class="quiz-opts" id="quiz-opts"></div>
+      <p class="quiz-res" id="quiz-res"></p>
+      <div class="quiz-foot">
+        <span>Ball: <b id="score">0</b> / <b id="total">0</b></span>
+        <button id="quiz-next" class="btn">Keyingi savol →</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="tips">
+    <h2>💡 Oltin qoidalar</h2>
+    <ol>
+      <li><b>Tab</b> tugmasi buyruq va fayl nomini o'zi to'ldiradi. Ikki marta bossangiz, variantlarni ko'rsatadi.</li>
+      <li><b>↑</b> strelka oldingi buyruqlarni qaytaradi. Qaytadan yozish shart emas.</li>
+      <li><b>Ctrl+C</b> ishlab turgan buyruqni to'xtatadi. Terminalda nusxalash uchun <b>Ctrl+Shift+C</b> ishlatiladi.</li>
+      <li>Biror narsani o'chirishdan oldin <code>-s</code> (simulyatsiya) bilan nima bo'lishini ko'rib oling.</li>
+      <li><code>sudo</code> bu “men administratorman” degani. Uni faqat buyruq nima qilishini bilsangiz ishlating.</li>
+      <li>Har qanday buyruq haqida yordam olish uchun <code>man buyruq</code> yoki <code>buyruq --help</code> yozing.</li>
+    </ol>
+  </section>
+</main>
+
+<footer>
+  <p>Ubuntu va Linux Mint uchun yozilgan. Ko'pchilik buyruqlar boshqa Linux tizimlarida ham ishlaydi.</p>
+</footer>
+
+<div class="toast" id="toast">Nusxalandi ✓</div>
+
+<script src="commands.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

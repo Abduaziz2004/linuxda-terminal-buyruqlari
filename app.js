@@ -61,7 +61,7 @@
       if (!items.length) continue;
       shown += items.length;
       html += `<section class="cat" id="${cat.id}">
-        <div class="cat-head"><h2>${cat.icon} ${cat.name}</h2><span class="n">${items.length} ta</span></div>
+        <div class="cat-head"><h2><span class="cat-icon">${cat.icon}</span> ${cat.name}</h2><span class="n">${items.length} ta</span></div>
         <p class="cat-intro">${cat.intro}</p>
         <div class="grid">${items.map((it) => card(it, q)).join("")}</div>
       </section>`;
@@ -238,35 +238,65 @@
   addEventListener("scroll", onScroll, { passive: true }); onScroll();
   top.onclick = () => scrollTo({ top: 0, behavior: reduced2 ? "auto" : "smooth" });
 
+  // ---------- Parallaks fon va sichqoncha nuri ----------
+  const bgWrap = $("#bgWrap"), cglow = $("#cglow");
+  if (!reduced2 && matchMedia("(hover: hover)").matches) {
+    let raf = 0, mx = 0, my = 0;
+    addEventListener("pointermove", (e) => {
+      mx = e.clientX; my = e.clientY;
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        cglow.classList.add("on");
+        cglow.style.left = mx + "px"; cglow.style.top = my + "px";
+        bgWrap.style.setProperty("--px", ((mx / innerWidth) - 0.5) * -30 + "px");
+        bgWrap.style.setProperty("--py", ((my / innerHeight) - 0.5) * -30 + "px");
+      });
+    });
+    document.addEventListener("pointerleave", () => cglow.classList.remove("on"));
+  }
+
   // ---------- Buyruqlar yomg'iri (fon) ----------
   const cv = $("#rain");
   if (cv && !reduced2) {
     const ctx = cv.getContext("2d");
-    const words = all.map((it) => it.c.split(" ")[0]).concat(["$", "~", "|", "&&", "sudo", "0", "1"]);
-    const fs = 15; let cols = [], w = 0, h = 0;
+    const words = all.map((it) => it.c.split(" ")[0]).concat(["$", "~", "|", "&&", "sudo", "01", "10"]);
+    const fs = 16, gap = fs * 2.6; let cols = [], w = 0, h = 0;
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    const rnd = () => words[Math.floor(Math.random() * words.length)];
     const resize = () => {
-      w = cv.width = innerWidth; h = cv.height = innerHeight;
-      cols = Array.from({ length: Math.ceil(w / (fs * 4)) }, () => ({ y: Math.random() * -h, sp: 0.6 + Math.random() * 1.4, word: words[Math.floor(Math.random() * words.length)] }));
+      w = innerWidth; h = innerHeight;
+      cv.width = w * dpr; cv.height = h * dpr; cv.style.width = w + "px"; cv.style.height = h + "px";
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      cols = Array.from({ length: Math.ceil(w / gap) }, () => ({ y: Math.random() * -h, sp: 0.5 + Math.random() * 1.3, word: rnd(), hue: Math.random() < 0.15 ? "108,182,255" : "63,220,138" }));
     };
     resize(); addEventListener("resize", resize);
     let last = 0, running = true;
     document.addEventListener("visibilitychange", () => { running = !document.hidden; if (running) requestAnimationFrame(draw); });
     function draw(t) {
       if (!running) return;
-      if (t - last > 45) {
+      if (t - last > 40) {
         last = t;
-        ctx.fillStyle = "rgba(13,17,23,0.16)";
+        // Shaffof iz: eski harflar asta-sekin o'chadi, fon rasmi esa ko'rinib turadi
+        ctx.globalCompositeOperation = "destination-out";
+        ctx.fillStyle = "rgba(0,0,0,0.12)";
         ctx.fillRect(0, 0, w, h);
-        ctx.font = `${fs}px ui-monospace, monospace`;
+        ctx.globalCompositeOperation = "source-over";
+        ctx.font = `bold ${fs}px ui-monospace, monospace`;
         cols.forEach((c, i) => {
-          const x = i * fs * 4 + 6;
-          for (let k = 0; k < c.word.length; k++) {
-            ctx.fillStyle = k === c.word.length - 1 ? "#b6ffd6" : "rgba(63,220,138,0.85)";
+          const x = i * gap + 4;
+          const len = c.word.length;
+          for (let k = 0; k < len; k++) {
+            const head = k === len - 1;
+            ctx.fillStyle = head ? "rgba(220,255,235,1)" : `rgba(${c.hue},${0.35 + 0.6 * (k / len)})`;
+            ctx.shadowColor = head ? `rgba(${c.hue},1)` : "transparent";
+            ctx.shadowBlur = head ? 12 : 0;
             ctx.fillText(c.word[k], x, c.y + k * fs);
           }
-          c.y += c.sp * fs * 0.5;
-          if (c.y > h + 50) { c.y = -Math.random() * 300; c.word = words[Math.floor(Math.random() * words.length)]; }
+          c.y += c.sp * fs * 0.45;
+          if (c.y > h + 60) { c.y = -Math.random() * 400; c.word = rnd(); }
         });
+        ctx.shadowBlur = 0;
       }
       requestAnimationFrame(draw);
     }

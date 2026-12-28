@@ -2,7 +2,9 @@
 
 Ubuntu / Linux Mint kabi tizimlarda kompyuter holatini tekshirish va unga xizmat ko'rsatish uchun foydali terminal buyruqlari, o'zbekcha tushuntirishlar bilan.
 
-🌐 **Veb-sayt ko'rinishi:** `index.html` faylini brauzerda oching. Unda qidiruv, nusxalash tugmalari va viktorina bor.
+## 🌐 [Veb-saytni ochish →](https://abduaziz2004.github.io/linuxda-terminal-buyruqlari/)
+
+**https://abduaziz2004.github.io/linuxda-terminal-buyruqlari/**: 80 dan ortiq buyruq, qidiruv, bir bosishda nusxalash va viktorina.
 
 > Terminalni ochish: **Ctrl + Alt + T**
 > `sudo` bilan boshlanadigan buyruqlar administrator parolini so'raydi.

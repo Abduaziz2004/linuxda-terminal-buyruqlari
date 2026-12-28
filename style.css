@@ -168,3 +168,178 @@ footer { text-align: center; color: var(--muted); font-size: 14px; padding: 30px
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
+
+/* =========================================================
+   ANIMATSIYALAR, O'TISHLAR VA EFFEKTLAR
+   ========================================================= */
+
+/* ---------- Orqa fon: rasm + sekin "Ken Burns" harakati ---------- */
+body { background-color: var(--bg); background-image: none; }
+.bg-photo {
+  position: fixed; inset: -4%; z-index: -3;
+  background: url("images/bg.jpg") center / cover no-repeat;
+  filter: saturate(1.1) brightness(.55);
+  animation: kenburns 40s ease-in-out infinite alternate;
+  will-change: transform;
+}
+.bg-photo::after {
+  content: ""; position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse at 20% 10%, rgba(63,220,138,.18), transparent 50%),
+    radial-gradient(ellipse at 85% 30%, rgba(108,182,255,.14), transparent 50%),
+    linear-gradient(180deg, rgba(13,17,23,.55) 0%, rgba(13,17,23,.88) 45%, rgba(13,17,23,.96) 100%);
+}
+@keyframes kenburns {
+  from { transform: scale(1) translate(0, 0); }
+  to   { transform: scale(1.12) translate(-2%, -1.5%); }
+}
+#rain { position: fixed; inset: 0; z-index: -2; pointer-events: none; opacity: .22; }
+
+/* ---------- Yuqoridagi aylantirish chizig'i ---------- */
+.progress {
+  position: fixed; top: 0; left: 0; height: 3px; width: 100%; z-index: 50;
+  background: linear-gradient(90deg, var(--green), var(--blue), #c792ea);
+  transform-origin: 0 50%; transform: scaleX(0);
+  box-shadow: 0 0 12px rgba(63,220,138,.7);
+}
+
+/* ---------- Hero kirish animatsiyasi ---------- */
+.hero-text > * { opacity: 0; animation: fadeUp .8s cubic-bezier(.2,.7,.2,1) forwards; }
+.hero-text > *:nth-child(1) { animation-delay: .05s; }
+.hero-text > *:nth-child(2) { animation-delay: .18s; }
+.hero-text > *:nth-child(3) { animation-delay: .32s; }
+.hero-text > *:nth-child(4) { animation-delay: .46s; }
+.term { opacity: 0; animation: termIn 1s .35s cubic-bezier(.2,.7,.2,1) forwards, floaty 6s 1.4s ease-in-out infinite; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+@keyframes termIn { from { opacity: 0; transform: perspective(900px) rotateY(-18deg) translateX(40px) scale(.94); } to { opacity: 1; transform: perspective(900px) rotateY(-6deg); } }
+@keyframes floaty { 0%,100% { transform: perspective(900px) rotateY(-6deg) translateY(0); } 50% { transform: perspective(900px) rotateY(-6deg) translateY(-10px); } }
+
+/* Yaltiroq gradient matn */
+.glow {
+  background: linear-gradient(90deg, #3fdc8a, #6cb6ff, #c792ea, #3fdc8a);
+  background-size: 300% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: shimmer 6s linear infinite;
+  text-shadow: none; filter: drop-shadow(0 0 22px rgba(63,220,138,.35));
+}
+@keyframes shimmer { to { background-position: 300% 0; } }
+
+/* Terminal oynasi atrofida nur */
+.term { position: relative; }
+.term::before {
+  content: ""; position: absolute; inset: -1px; border-radius: 13px; z-index: -1;
+  background: conic-gradient(from var(--ang, 0deg), transparent 0 70%, rgba(63,220,138,.9), transparent 85%);
+  animation: spin 5s linear infinite;
+  filter: blur(6px);
+}
+@property --ang { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+@keyframes spin { to { --ang: 360deg; } }
+.term-body { background: rgba(10,14,20,.92); }
+
+/* ---------- Shishasimon (glass) panel va kartochkalar ---------- */
+.toolbar { background: rgba(13,17,23,.72); }
+.card {
+  background: rgba(22,29,39,.72);
+  backdrop-filter: blur(8px);
+  position: relative; overflow: hidden;
+  transform-style: preserve-3d;
+  transition: border-color .2s, box-shadow .3s, transform .25s cubic-bezier(.2,.7,.2,1);
+}
+/* Sichqoncha ortidan yuradigan yorug'lik */
+.card::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), rgba(63,220,138,.14), transparent 60%);
+  transition: opacity .3s;
+}
+.card.care::after { background: radial-gradient(320px circle at var(--mx,50%) var(--my,50%), rgba(245,185,66,.14), transparent 60%); }
+.card.danger::after { background: radial-gradient(320px circle at var(--mx,50%) var(--my,50%), rgba(255,107,107,.15), transparent 60%); }
+.card:hover::after { opacity: 1; }
+.card:hover { box-shadow: 0 18px 40px -18px rgba(0,0,0,.8), 0 0 0 1px rgba(63,220,138,.15); }
+
+/* Paydo bo'lish (scroll reveal) */
+.reveal { opacity: 0; transform: translateY(28px) scale(.98); }
+.reveal.in { opacity: 1; transform: none; transition: opacity .6s ease, transform .6s cubic-bezier(.2,.7,.2,1); transition-delay: var(--d, 0s); }
+.card.reveal.in:hover { transition-delay: 0s; }
+
+.cat-head h2 { position: relative; }
+.cat-head h2::after {
+  content: ""; position: absolute; left: 0; bottom: -4px; height: 2px; width: 0;
+  background: linear-gradient(90deg, var(--green), transparent);
+  transition: width .8s .2s cubic-bezier(.2,.7,.2,1);
+}
+.cat.in .cat-head h2::after { width: 100%; }
+
+/* Xavfli kartochkada sekin "puls" */
+.card.danger .warn { animation: pulseRed 2.4s ease-in-out infinite; }
+@keyframes pulseRed { 0%,100% { box-shadow: 0 0 0 0 rgba(255,107,107,0); } 50% { box-shadow: 0 0 0 3px rgba(255,107,107,.18); } }
+
+/* details ochilishi */
+details[open] pre { animation: fadeUp .35s ease; }
+summary { transition: color .2s; }
+summary:hover { color: var(--green); }
+
+/* ---------- Tugmalar ---------- */
+.chip { transition: color .2s, border-color .2s, background .25s, transform .15s; }
+.chip:active { transform: scale(.94); }
+.chip.on { box-shadow: 0 0 18px rgba(63,220,138,.45); }
+.copy { position: relative; overflow: hidden; transition: color .2s, border-color .2s, background .2s, transform .15s; }
+.copy:active { transform: scale(.92); }
+.copy.done { color: #06210f; background: var(--green); border-color: var(--green); }
+.ripple {
+  position: absolute; border-radius: 50%; pointer-events: none;
+  background: rgba(63,220,138,.5); transform: scale(0); animation: ripple .6s ease-out forwards;
+}
+@keyframes ripple { to { transform: scale(4); opacity: 0; } }
+.btn { transition: filter .2s, transform .15s, box-shadow .2s; }
+.btn:hover { box-shadow: 0 0 20px rgba(63,220,138,.5); transform: translateY(-1px); }
+.btn:active { transform: scale(.96); }
+
+/* Qidiruv: yozganda ro'yxat silliq almashadi */
+#list.swap { animation: listSwap .35s ease; }
+@keyframes listSwap { from { opacity: .3; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.search { transition: border-color .2s, box-shadow .3s; }
+.search:focus-within .prompt { animation: blink 1s steps(1) infinite; }
+mark { animation: markIn .5s ease; }
+@keyframes markIn { from { background: rgba(63,220,138,.7); } }
+
+/* ---------- Viktorina effektlari ---------- */
+.quiz-card { background: rgba(22,29,39,.78); backdrop-filter: blur(8px); }
+.quiz-q { animation: fadeUp .45s ease; }
+.opt { transition: border-color .2s, background .2s, transform .15s; }
+.opt:hover:not(:disabled) { transform: translateY(-2px); }
+.opt.right { animation: pop .45s cubic-bezier(.2,1.6,.4,1); }
+.opt.wrong { animation: shake .45s ease; }
+@keyframes pop { 0% { transform: scale(1); } 50% { transform: scale(1.06); } 100% { transform: scale(1); } }
+@keyframes shake { 0%,100% { transform: translateX(0); } 20%,60% { transform: translateX(-7px); } 40%,80% { transform: translateX(7px); } }
+.quiz-res { animation: none; }
+.quiz-res.show { animation: fadeUp .35s ease; }
+.confetti { position: fixed; width: 9px; height: 14px; z-index: 60; pointer-events: none; border-radius: 2px; animation: fall 1.2s cubic-bezier(.2,.6,.4,1) forwards; }
+@keyframes fall { to { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); opacity: 0; } }
+.score-bump { display: inline-block; animation: pop .4s ease; }
+
+/* ---------- Yuqoriga tugmasi ---------- */
+.to-top {
+  position: fixed; right: 22px; bottom: 22px; z-index: 40;
+  width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--line);
+  background: rgba(22,29,39,.85); color: var(--green); font-size: 20px; cursor: pointer;
+  opacity: 0; transform: translateY(20px) scale(.8); pointer-events: none;
+  transition: opacity .3s, transform .3s cubic-bezier(.2,1.4,.4,1), box-shadow .2s;
+  backdrop-filter: blur(6px);
+}
+.to-top.show { opacity: 1; transform: none; pointer-events: auto; }
+.to-top:hover { box-shadow: 0 0 20px rgba(63,220,138,.5); }
+
+footer { background: rgba(13,17,23,.6); }
+.credit { font-size: 12px; opacity: .7; }
+.credit a { color: var(--blue); }
+.legend, .tips { position: relative; }
+
+@media (max-width: 860px) {
+  .term { animation: fadeUp .8s .3s forwards; }
+  .bg-photo { animation-duration: 60s; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; }
+  .hero-text > *, .term { opacity: 1; }
+  #rain { display: none; }
+}

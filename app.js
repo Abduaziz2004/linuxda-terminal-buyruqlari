@@ -43,7 +43,7 @@
   };
 
   const card = (it, q) => `
-    <article class="card ${it.l}">
+    <article class="card reveal ${it.l}">
       <div class="cmd"><code>${hl(it.c, q)}</code><button class="copy" data-cmd="${esc(it.c)}" title="Nusxalash">📋 nusxa</button></div>
       <p class="desc">${it.d}</p>
       ${it.a ? `<p class="analogy">${it.a}</p>` : ""}
@@ -68,6 +68,7 @@
     }
     $("#list").innerHTML = html;
     $("#empty").hidden = shown > 0;
+    afterRender();
   };
 
   $("#q").addEventListener("input", render);
@@ -91,7 +92,10 @@
   document.addEventListener("click", async (e) => {
     const b = e.target.closest(".copy");
     if (!b) return;
+    rippleAt(b, e);
     await copyText(b.dataset.cmd);
+    b.classList.add("done"); b.textContent = "✓ nusxalandi";
+    setTimeout(() => { b.classList.remove("done"); b.textContent = "📋 nusxa"; }, 1500);
     toast("Nusxalandi ✓  Terminalga Ctrl+Shift+V bilan qo'ying");
   });
 
@@ -151,12 +155,123 @@
     });
     if (!ok) b.classList.add("wrong");
     const praise = ["Zo'r! 🎉", "Barakalla! 💪", "To'g'ri! 🔥", "Ofarin! ⭐"];
+    if (ok) confetti(b);
+    $("#quiz-res").classList.remove("show"); void $("#quiz-res").offsetWidth; $("#quiz-res").classList.add("show");
+    $("#score").classList.remove("score-bump"); void $("#score").offsetWidth; $("#score").classList.add("score-bump");
     $("#quiz-res").innerHTML = ok
       ? praise[Math.floor(Math.random() * praise.length)]
       : `Afsus 😅 To'g'ri javob: <code>${esc(current.c)}</code>`;
     $("#score").textContent = score; $("#total").textContent = total;
   });
   $("#quiz-next").onclick = nextQ;
+
+  // =========================================================
+  //  EFFEKTLAR
+  // =========================================================
+  const reduced2 = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // ---------- Paydo bo'lish (scroll reveal) ----------
+  const io = "IntersectionObserver" in window ? new IntersectionObserver((entries) => {
+    entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } });
+  }, { threshold: 0.08, rootMargin: "0px 0px -40px 0px" }) : null;
+
+  function afterRender() {
+    const list = $("#list");
+    list.classList.remove("swap"); void list.offsetWidth; list.classList.add("swap");
+    list.querySelectorAll(".grid").forEach((g) => {
+      g.querySelectorAll(".reveal").forEach((el, i) => el.style.setProperty("--d", (i % 6) * 0.06 + "s"));
+    });
+    list.querySelectorAll(".reveal, .cat").forEach((el) => {
+      if (!io || reduced2) el.classList.add("in"); else io.observe(el);
+    });
+  }
+  document.querySelectorAll(".quiz, .tips").forEach((el) => { el.classList.add("reveal"); io && !reduced2 ? io.observe(el) : el.classList.add("in"); });
+
+  // ---------- 3D egilish va yorug'lik ----------
+  if (!reduced2 && matchMedia("(hover: hover)").matches) {
+    document.addEventListener("pointermove", (e) => {
+      const c = e.target.closest && e.target.closest(".card");
+      if (!c) return;
+      const r = c.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      c.style.setProperty("--mx", x * 100 + "%");
+      c.style.setProperty("--my", y * 100 + "%");
+      c.style.transform = `perspective(800px) rotateX(${(0.5 - y) * 6}deg) rotateY(${(x - 0.5) * 8}deg) translateY(-3px)`;
+    });
+    document.addEventListener("pointerout", (e) => {
+      const c = e.target.closest && e.target.closest(".card");
+      if (c && !c.contains(e.relatedTarget)) c.style.transform = "";
+    });
+  }
+
+  // ---------- To'lqin (ripple) ----------
+  function rippleAt(el, e) {
+    const r = el.getBoundingClientRect(), s = Math.max(r.width, r.height);
+    const sp = document.createElement("span");
+    sp.className = "ripple";
+    sp.style.cssText = `width:${s}px;height:${s}px;left:${e.clientX - r.left - s / 2}px;top:${e.clientY - r.top - s / 2}px`;
+    el.appendChild(sp); setTimeout(() => sp.remove(), 650);
+  }
+
+  // ---------- Konfetti ----------
+  function confetti(el) {
+    if (reduced2) return;
+    const r = el.getBoundingClientRect();
+    const colors = ["#3fdc8a", "#6cb6ff", "#f5b942", "#c792ea", "#ff6b6b"];
+    for (let i = 0; i < 36; i++) {
+      const p = document.createElement("i");
+      p.className = "confetti";
+      const ang = Math.random() * Math.PI * 2, dist = 80 + Math.random() * 160;
+      p.style.cssText = `left:${r.left + r.width / 2}px;top:${r.top + r.height / 2}px;background:${colors[i % colors.length]};` +
+        `--dx:${Math.cos(ang) * dist}px;--dy:${Math.sin(ang) * dist + 120}px;--rot:${Math.random() * 720 - 360}deg`;
+      document.body.appendChild(p); setTimeout(() => p.remove(), 1300);
+    }
+  }
+
+  // ---------- Progress chizig'i va "yuqoriga" tugmasi ----------
+  const bar = $("#progress"), top = $("#toTop");
+  const onScroll = () => {
+    const h = document.documentElement.scrollHeight - innerHeight;
+    bar.style.transform = `scaleX(${h > 0 ? scrollY / h : 0})`;
+    top.classList.toggle("show", scrollY > 700);
+  };
+  addEventListener("scroll", onScroll, { passive: true }); onScroll();
+  top.onclick = () => scrollTo({ top: 0, behavior: reduced2 ? "auto" : "smooth" });
+
+  // ---------- Buyruqlar yomg'iri (fon) ----------
+  const cv = $("#rain");
+  if (cv && !reduced2) {
+    const ctx = cv.getContext("2d");
+    const words = all.map((it) => it.c.split(" ")[0]).concat(["$", "~", "|", "&&", "sudo", "0", "1"]);
+    const fs = 15; let cols = [], w = 0, h = 0;
+    const resize = () => {
+      w = cv.width = innerWidth; h = cv.height = innerHeight;
+      cols = Array.from({ length: Math.ceil(w / (fs * 4)) }, () => ({ y: Math.random() * -h, sp: 0.6 + Math.random() * 1.4, word: words[Math.floor(Math.random() * words.length)] }));
+    };
+    resize(); addEventListener("resize", resize);
+    let last = 0, running = true;
+    document.addEventListener("visibilitychange", () => { running = !document.hidden; if (running) requestAnimationFrame(draw); });
+    function draw(t) {
+      if (!running) return;
+      if (t - last > 45) {
+        last = t;
+        ctx.fillStyle = "rgba(13,17,23,0.16)";
+        ctx.fillRect(0, 0, w, h);
+        ctx.font = `${fs}px ui-monospace, monospace`;
+        cols.forEach((c, i) => {
+          const x = i * fs * 4 + 6;
+          for (let k = 0; k < c.word.length; k++) {
+            ctx.fillStyle = k === c.word.length - 1 ? "#b6ffd6" : "rgba(63,220,138,0.85)";
+            ctx.fillText(c.word[k], x, c.y + k * fs);
+          }
+          c.y += c.sp * fs * 0.5;
+          if (c.y > h + 50) { c.y = -Math.random() * 300; c.word = words[Math.floor(Math.random() * words.length)]; }
+        });
+      }
+      requestAnimationFrame(draw);
+    }
+    requestAnimationFrame(draw);
+  }
 
   render();
   nextQ();
